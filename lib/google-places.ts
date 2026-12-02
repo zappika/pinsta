@@ -360,7 +360,8 @@ export async function resolveAccount(input: {
   // The handle without its city counts too: @elenamontreal is "Elena", not "Pizzéria Elena" (2026-10-16).
   const exact = new Set([full, input.ownerUsername, splitHandleCity(input.ownerUsername)?.name].filter(Boolean).map((n) => letters(n!)));
   const rank = (c: PlaceCandidate) =>
-    (handleCity && fold(c.city ?? "") === fold(handleCity) ? 0 : 2) + (exact.has(letters(c.name)) ? 0 : 1);
+    (handleCity && fold(c.city ?? "") === fold(handleCity) ? 0 : 3) +
+    (exact.has(letters(c.name)) ? 0 : leadsWithHandle(c.name, input.ownerUsername) ? 1 : 2);
   return merged
     .filter(
       (c) =>
@@ -371,6 +372,21 @@ export async function resolveAccount(input: {
     .map((c, i) => ({ c, i }))
     .sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i)
     .map(({ c }) => c);
+}
+
+/**
+ * The name's first words, glued, are a piece of the handle: "La Joya del Vino" for @lajoya_cantina_madrid
+ * ranks above "Joya Oriental", which only shares "joya" (2026-11-30). Two words at least: "Mantis Software"
+ * is not @mantisbcn's. Same rule as `leadsWithHandle` in PlaceSearch.swift.
+ */
+function leadsWithHandle(name: string, username: string | null | undefined) {
+  if (!username) return false;
+  const parts = new Set(
+    [...username.split(/[._-]+/).map(letters), letters(username), letters(splitHandleCity(username)?.name ?? "")].filter((p) => p.length >= 4),
+  );
+  const tokens = fold(name).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  for (let k = 2; k <= Math.min(4, tokens.length); k++) if (parts.has(tokens.slice(0, k).join(""))) return true;
+  return false;
 }
 
 function letters(s: string) {

@@ -154,7 +154,8 @@ extension PlaceSearch {
         // The handle without its city counts too: @elenamontreal is "Elena", not "Pizzéria Elena" (2026-10-16).
         let exact = Set([ownerFullName, ownerUsername, splitHandleCity(ownerUsername)?.name].compactMap { $0 }.map(letters))
         func rank(_ c: PlaceCandidate) -> Int {
-            (handleCity != nil && fold(c.city ?? "") == fold(handleCity ?? "") ? 0 : 2) + (exact.contains(letters(c.name)) ? 0 : 1)
+            (handleCity != nil && fold(c.city ?? "") == fold(handleCity ?? "") ? 0 : 3)
+                + (exact.contains(letters(c.name)) ? 0 : leadsWithHandle(c.name, ownerUsername) ? 1 : 2)
         }
         return merged.filter { c in
             isVenue(c) && isNear(c, near)
@@ -162,6 +163,18 @@ extension PlaceSearch {
                     || latinLike(c.name, nameWords))
         }
         .enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
+    }
+
+    /// The name's first words, glued, are a piece of the handle: "La Joya del Vino" for @lajoya_cantina_madrid
+    /// ranks above "Joya Oriental", which only shares "joya" (2026-11-30). Two words at least: "Mantis Software"
+    /// is not @mantisbcn's. Same rule as `leadsWithHandle` on the web.
+    static func leadsWithHandle(_ name: String, _ username: String?) -> Bool {
+        guard let username else { return false }
+        let parts = Set((username.split { "._-".contains($0) }.map { letters(String($0)) }
+            + [letters(username), letters(splitHandleCity(username)?.name ?? "")]).filter { $0.count >= 4 })
+        let tokens = fold(name).split { !($0.isLetter || $0.isNumber) }.map(String.init)
+        guard tokens.count >= 2 else { return false }
+        return (2...min(4, tokens.count)).contains { parts.contains(tokens.prefix($0).joined()) }
     }
 
     /// A name in another script, spelled out in Latin, within one letter of a name word: Apple knows

@@ -15,6 +15,8 @@ How it stays true:
 
 ## Next build (since `ios-40`)
 
+- A post from a place whose account glues its name into the handle (@lajoya_cantina_madrid) now suggests that place first, not another one sharing a single word of its name.
+
 ## In TestFlight: 1.0 (40) · 2026-11-24 · `ios-40` · phone ☐
 - **Want to go / Been there moved:** the switch at the top of the map is gone. Long-press the map icon at the bottom to pick All, Want to go or Been there; while one is on, the map icon has a small badge.
 - The top pill is only as wide as its words: no empty stretch after "Everything".
