@@ -8,6 +8,10 @@ backoffice, web-only changes). Headings read "## Build N · D Month".
 
 # What's new in Vicolo
 
+## Build 41 · 7 December
+
+- **New menu:** tap the elephant and the whole screen turns into the menu, the map softly blurred behind it. Tap anywhere off a row (or swipe right) to close.
+
 ## Build 40 · 24 November
 
 - **Want to go / Been there moved.** The switch at the top of the map is gone: long-press the map icon at the bottom to pick All, Want to go or Been there. While one is on, the icon has a small badge.
