@@ -15,6 +15,8 @@ How it stays true:
 
 ## Next build (since `ios-40`)
 
+- A post tagged with a street whose name also exists in another town (Rue du Parc-Royal, Paris) now finds the place in the city the post names, not nothing.
+
 ## In TestFlight: 1.0 (40) · 2026-11-24 · `ios-40` · phone ☐
 - **Want to go / Been there moved:** the switch at the top of the map is gone. Long-press the map icon at the bottom to pick All, Want to go or Been there; while one is on, the map icon has a small badge.
 - The top pill is only as wide as its words: no empty stretch after "Everything".

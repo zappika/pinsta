@@ -308,9 +308,16 @@ extension PlaceSearch {
         // A hashtag counts too (#madridgastro), and else a street address in the caption ("Calle Doña Urraca 16"):
         // María Del Río's posts said Madrid only that way (2026-11-08).
         var near = near
+        let city = postCity(ownerUsername: ownerUsername, coauthors: coauthors, town: town, hashtags: hashtags)
         if near == nil {
-            if let city = postCity(ownerUsername: ownerUsername, coauthors: coauthors, town: town, hashtags: hashtags) { near = await locate(city) }
+            if let city { near = await locate(city) }
             else if let address = addressIn(caption) { near = await locate(address) }
+        } else if let street = near, let city, let there = await locate(city),
+                  CLLocation(latitude: there.latitude, longitude: there.longitude)
+                    .distance(from: CLLocation(latitude: street.latitude, longitude: street.longitude)) > 30_000 {
+            // A street tag found far from the city the post names is a namesake street: "Rue du Parc-Royal" was placed in a
+            // Pyrenees village, and @causeriesparis's café on it in Paris was dropped as too far (2026-12-07). The city wins.
+            near = there
         }
         func find(_ q: String?) async -> [PlaceCandidate] {
             guard let q else { return [] }
