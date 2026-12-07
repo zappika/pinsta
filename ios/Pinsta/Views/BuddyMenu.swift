@@ -1,59 +1,17 @@
 import SwiftUI
 
-/// The round elephant button, top right: a short menu, like the web's. Settings,
-/// Timeline (Been there), Import from Google, What's new, Help and Privacy open as their own sheets. No red
-/// dot for a new build any more (Sarp, 2026-11-24): the menu row still says which build is new. Accounts belong to the Social package.
+/// The round elephant button, top right. It opens `BuddyVeil`: the whole screen becomes the menu
+/// (Sarp, 2026-12-07, from a screen recording of another app; was a system `Menu`). Settings, Timeline,
+/// How to save, Import (while one runs), What's new, Help and Privacy open as their own sheets. No red
+/// dot for a new build any more (Sarp, 2026-11-24): the What's new row still says which build is new.
 struct BuddyMenu: View {
     private let settings = Settings.shared
 
     var body: some View {
-        Menu {
-            Button {
-                settings.showingSheet = true
-            } label: {
-                Label("Settings", systemImage: "gearshape")
-            }
-            Button {
-                settings.showingBeenThere = true
-            } label: {
-                Label("Timeline", systemImage: "checkmark.circle")
-            }
-            Button {
-                settings.showingTutorial = true
-            } label: {
-                Label("How to save", systemImage: "questionmark.circle")
-            }
-            // Importing starts from the + menu (2026-10-16); while a list is being found on the
-            // server, or waits for its review, the menu shows it and opens it (Sarp, 2026-10-19).
-            if ListImport.shared.active, let job = ListImport.shared.job {
-                Button {
-                    settings.showingImport = true
-                } label: {
-                    Label("Import", systemImage: "square.and.arrow.down")
-                    Text(job.ready ? "\(job.title ?? "Google list"): ready to review" : "\(job.title ?? "Google list"): \(job.done) of \(job.total)")
-                }
-            }
-            Button {
-                settings.openChangelog()
-            } label: {
-                Label("What's new", systemImage: "sparkles")
-                if settings.changelogIsNew { Text("Build \(Settings.build)") }
-            }
-            // The App Store asks for both inside the app (guidelines 1.5 and 5.1.1).
-            Section {
-                Button {
-                    settings.webPage = .support
-                } label: {
-                    Label("Help", systemImage: "lifepreserver")
-                }
-                Button {
-                    settings.webPage = .privacy
-                } label: {
-                    Label("Privacy", systemImage: "hand.raised")
-                }
-            }
+        Button {
+            settings.showingMenu = true
         } label: {
-            // Explicit colour: a Menu label otherwise takes the tint, which vanished in dark.
+            // Explicit colour: the label otherwise takes the tint, which vanished in dark.
             // The flat Vicolo mark (a template image, so it takes the ink), never the resin one at this size.
             Image("ElephantMark")
                 .resizable()
@@ -64,7 +22,136 @@ struct BuddyMenu: View {
                 .modifier(BuddyLook())
                 .contentShape(Circle())
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("Menu")
+    }
+}
+
+/// The buddy menu, full screen, drawn over everything by the list (`PlacesListView`, last overlay).
+/// No panel and so no edge: the app behind blurs (UIKit animates the blur's radius, `VeilBlur`) and
+/// washes over in the page colour, densest at the right, the button's side, and thinner to the left.
+/// The rows slide in from the right and come into focus, one a moment after another; closing plays
+/// it back, then opens what was tapped. A tap off a row or a swipe to the right closes. Web: the same
+/// (`BuddyMenu.tsx`, `.vicolo-veil` in globals.css).
+struct BuddyVeil: View {
+    private let settings = Settings.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Drives every transition; `settings.showingMenu` only mounts and unmounts.
+    @State private var shown = false
+
+    var body: some View {
+        if settings.showingMenu {
+            ZStack(alignment: .topTrailing) {
+                // UIKit views take touches before SwiftUI gestures see them: the blur takes none,
+                // the clear layer above it closes.
+                VeilBlur(on: shown)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                LinearGradient(
+                    stops: [
+                        .init(color: Color(.systemBackground).opacity(0.3), location: 0),
+                        .init(color: Color(.systemBackground).opacity(0.6), location: 0.55),
+                        .init(color: Color(.systemBackground).opacity(0.85), location: 1),
+                    ],
+                    startPoint: .leading, endPoint: .trailing
+                )
+                .ignoresSafeArea()
+                .opacity(shown ? 1 : 0)
+                .animation(.easeOut(duration: 0.3), value: shown)
+                .allowsHitTesting(false)
+                Color.clear
+                    .contentShape(Rectangle())
+                    .ignoresSafeArea()
+                    .onTapGesture { close() }
+
+                rows
+                    .padding(.top, 84)
+                    .padding(.trailing, 24)
+            }
+            .gesture(DragGesture(minimumDistance: 20).onEnded { if $0.translation.width > 60 { close() } })
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape) { close() }
+            .onAppear { shown = true }
+        }
+    }
+
+    private var rows: some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            row(0, "Settings", "gearshape") { settings.showingSheet = true }
+            row(1, "Timeline", "checkmark.circle") { settings.showingBeenThere = true }
+            row(2, "How to save", "questionmark.circle") { settings.showingTutorial = true }
+            // Importing starts from the + menu (2026-10-16); while a list is being found on the
+            // server, or waits for its review, the menu shows it and opens it (Sarp, 2026-10-19).
+            if ListImport.shared.active, let job = ListImport.shared.job {
+                row(3, "Import", "square.and.arrow.down",
+                    note: job.ready ? "\(job.title ?? "Google list"): ready to review" : "\(job.title ?? "Google list"): \(job.done) of \(job.total)") {
+                    settings.showingImport = true
+                }
+            }
+            row(4, "What's new", "sparkles", note: settings.changelogIsNew ? "Build \(Settings.build)" : nil) { settings.openChangelog() }
+            // The App Store asks for both inside the app (guidelines 1.5 and 5.1.1). Smaller, last.
+            Color.clear.frame(height: 18)
+            row(5, "Help", "lifepreserver", quiet: true) { settings.webPage = .support }
+            row(6, "Privacy", "hand.raised", quiet: true) { settings.webPage = .privacy }
+        }
+    }
+
+    /// One row: big words, the icon on the button's side, an optional grey line under the words.
+    private func row(_ i: Int, _ label: String, _ icon: String, note: String? = nil, quiet: Bool = false,
+                     action: @escaping () -> Void) -> some View {
+        Button {
+            close(then: action)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(label)
+                        .font(quiet ? .body : .system(size: 28, weight: .medium))
+                        .foregroundStyle(quiet ? .secondary : .primary)
+                    if let note {
+                        Text(note).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                Image(systemName: icon)
+                    .font(quiet ? .body : .title3)
+                    .foregroundStyle(quiet ? .secondary : .primary)
+                    .frame(width: 28)
+            }
+            .padding(.vertical, quiet ? 6 : 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(shown ? 1 : 0)
+        .offset(x: shown || reduceMotion ? 0 : 40)
+        .blur(radius: shown || reduceMotion ? 0 : 6)
+        .animation(.spring(duration: 0.42, bounce: 0).delay(shown ? Double(i) * 0.025 : 0), value: shown)
+    }
+
+    /// Plays the opening back, then unmounts and opens what was tapped (a sheet raised over a
+    /// fading veil looked like two things at once).
+    private func close(then action: (() -> Void)? = nil) {
+        guard shown else { return }
+        shown = false
+        Task {
+            try? await Task.sleep(for: .milliseconds(320))
+            settings.showingMenu = false
+            action?()
+        }
+    }
+}
+
+/// A blur over whatever is beneath, whose radius UIKit animates from none to full and back: a
+/// SwiftUI `.blur` doesn't reach the MapKit map, and a material only fades in, it doesn't ramp.
+private struct VeilBlur: UIViewRepresentable {
+    let on: Bool
+
+    func makeUIView(context: Context) -> UIVisualEffectView { UIVisualEffectView(effect: nil) }
+
+    func updateUIView(_ view: UIVisualEffectView, context: Context) {
+        let target: UIVisualEffect? = on ? UIBlurEffect(style: .systemUltraThinMaterial) : nil
+        guard (view.effect == nil) != (target == nil) else { return }
+        UIView.animate(withDuration: on ? 0.34 : 0.3, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
+            view.effect = target
+        }
     }
 }
 

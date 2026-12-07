@@ -304,6 +304,8 @@ private struct PlacesContent: View {
         }
         .overlay { picker }
         .animation(.snappy(duration: 0.25), value: picking)
+        // The buddy menu over everything, the bottom bar and the + too.
+        .overlay { BuddyVeil() }
         .animation(.snappy, value: notice)
         .sheet(isPresented: Bindable(settings).showingSheet) { SettingsSheet() }
         .sheet(isPresented: Bindable(settings).showingBeenThere) { BeenThereSheet() }
@@ -451,7 +453,7 @@ private struct PlacesContent: View {
     /// open; never over a sheet or another question.
     private func askNotifyIfDue() {
         let busy = { adding || editing != nil || screen.askingLocation || screen.askingVisit != nil || screen.checkingIn != nil
-            || screen.askingNotify != nil || settings.showingSheet || settings.showingBeenThere || settings.showingImport
+            || screen.askingNotify != nil || settings.showingSheet || settings.showingBeenThere || settings.showingImport || settings.showingMenu
             || settings.showingTutorial || settings.webPage != nil }
         guard started, !busy() else { return }
         Task {
@@ -466,7 +468,7 @@ private struct PlacesContent: View {
     /// over a sheet or the location question. Showing it is the ask: each row is stamped then, answered or not.
     private func askVisitIfDue() {
         let busy = { adding || editing != nil || screen.askingLocation || screen.askingVisit != nil || screen.checkingIn != nil || screen.askingNotify != nil || settings.showingSheet
-            || settings.showingBeenThere || settings.showingImport || settings.showingTutorial
+            || settings.showingBeenThere || settings.showingImport || settings.showingMenu || settings.showingTutorial
             || settings.webPage != nil || shown.isEmpty }
         guard started, !busy() else { return }
         Task {
@@ -539,7 +541,7 @@ private struct PlacesContent: View {
     /// from a share. Never over a sheet; a moment's pause so it doesn't snap in.
     private func askIfDue() {
         let busy = { adding || editing != nil || screen.askingLocation || settings.showingSheet
-            || settings.showingBeenThere || settings.showingImport || settings.showingTutorial
+            || settings.showingBeenThere || settings.showingImport || settings.showingMenu || settings.showingTutorial
             || settings.webPage != nil }
         guard started, !busy(), nearMe.onOpen(placeCount: places.count) == .ask else { return }
         Task {

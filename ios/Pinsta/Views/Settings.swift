@@ -25,6 +25,8 @@ final class Settings {
     /// Set when Directions is tapped with no default yet: the chooser opens for this place.
     var choosingFor: Place?
     var choosingOpen = false
+    /// The buddy menu itself, full screen (`BuddyVeil`).
+    var showingMenu = false
     /// The Settings sheet (buddy menu → Settings).
     var showingSheet = false
     /// The share tutorial on demand (buddy menu → How to save), over a full list too.
