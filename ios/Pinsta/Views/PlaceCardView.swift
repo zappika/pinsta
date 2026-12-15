@@ -166,7 +166,8 @@ struct PlaceCardView: View {
     /// alone. Under it: "+1 more post" and the venue's own site, left out when it is the poster's own Instagram.
     private var source: some View {
         let why = WhyHere.line(for: place)
-        let quote = postURLs.isEmpty ? nil : WhyHere.captionSnippet(place.caption)
+        // A post's caption, or the note the list's owner wrote on the place (list imports, 2026-12-15).
+        let quote = postURLs.isEmpty && place.fromListTitle == nil ? nil : WhyHere.captionSnippet(place.caption)
         let label = WhyHere.websiteLabel(place.website)
         let own = place.ownerUsername.map { "@" + $0.trimmingCharacters(in: CharacterSet(charactersIn: "@")).lowercased() }
         let site = label.flatMap { $0.lowercased() == own ? nil : $0 }

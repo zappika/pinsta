@@ -24,7 +24,7 @@ Newest round first. When something is fixed, strike it through with the build it
 - **A lighter kind of save:** checking in is "I'm here and want to keep this", not "this matters, pin it on my map". A breadcrumb to find again later that doesn't take space on the map. Different from saving a place.
 - Replies (same day): list imports keep their quiet dots on the map (the October decision stands), but opening and going to one should feel better. Check in: if the rows are thin on content, don't make them look weightier than they are; make them lighter.
 - ~~Visit ask out of place~~ and ~~how far it is on the card~~: next build (web live on deploy).
-- Found while looking: a Google list's own notes (the sister's words on each place) are shown in the import review but dropped when the place is saved, on both apps.
+- ~~Found while looking: a Google list's own notes (the sister's words on each place) are shown in the import review but dropped when the place is saved, on both apps~~: kept as the caption and quoted on the card from now on (next build; web on deploy).
 - **Social:** more and more interested in the small-circle side. OK to loosen "only on your phone" somewhat, without dropping privacy. Not a decision yet (backlog → Social).
 
 ### 2026-10-19: how people save places now (Sarp asked two people, plus a Google Maps screenshot)

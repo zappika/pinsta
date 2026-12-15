@@ -173,7 +173,8 @@ function You({ place, visits, folded }: { place: Place; visits: CardVisit[]; fol
  */
 function Source({ place, postUrls, showPosts, onMorePosts }: { place: Place; postUrls: string[]; showPosts: boolean; onMorePosts: () => void }) {
   const why = whyHere(place);
-  const quote = postUrls.length ? captionSnippet(place.caption) : null;
+  // A post's caption, or the note the list's owner wrote on the place (list imports, 2026-12-15).
+  const quote = postUrls.length || place.fromList ? captionSnippet(place.caption) : null;
   // The venue's own Instagram is left out when the post is its own: the sentence already names it.
   const label = websiteLabel(place.website);
   const site = label && label.toLowerCase() !== `@${(place.ownerUsername ?? "").replace(/^@/, "").toLowerCase()}` ? label : null;

@@ -366,7 +366,8 @@ async function save(r: Row, fromList: { title: string | null; owner: string | nu
     const res = await api("/api/places", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ instagramUrl: link, placeId: r.match.placeId, category: r.category, fromList, visited }),
+      // The list owner's note on the place is kept as its caption: the card quotes it (Sarp, 2026-12-15).
+      body: JSON.stringify({ instagramUrl: link, placeId: r.match.placeId, category: r.category, fromList, visited, caption: r.note ?? undefined }),
     });
     return res.ok;
   } catch {

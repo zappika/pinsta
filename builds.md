@@ -16,6 +16,8 @@ How it stays true:
 ## Next build (since `ios-41`)
 - **"Been to any of these?" only asks about places where you are:** opening Vicolo in Paris no longer asks about a place in Tbilisi. Places elsewhere wait until you're back there.
 - **How far it is:** a place's card says how far away it is, with the walk for nearby ones ("1.2 km · 15 min walk").
+- **Your friend’s words on imported places:** a note written on a place in a Google list (“get the tarte tatin”) is kept when you import it and shown on its card.
+- *(internal)* 2026-12-15: list notes saved as `caption` (`ListImport.save`, web `ImportPage` save); `PlaceCardView.source` quotes the caption for list imports too. Only new imports; earlier ones have no note.
 - *(internal)* 2026-12-15: `AskVisit.due(_:near:)` keeps places within `nearKm` (50) of a fix; `askVisitIfDue` locates (only when `onOpen == .locate`), no fix → no sheet. `NearMe.distanceLabel` ↔ `distanceLabel` in lib/geo.ts; `PeekCardView` gets `nearMe.recent(maxAge: 600) ?? here`. Built for the Simulator; **not seen** on screen (needs places near a set location).
 
 ## In TestFlight: 1.0 (41) · 2026-12-07 · `ios-41` · phone ☐

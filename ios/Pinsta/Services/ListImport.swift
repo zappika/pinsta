@@ -246,7 +246,9 @@ final class ListImport {
             instagramURL: Self.link(rows[i]),
             name: c.name, latitude: c.latitude, longitude: c.longitude,
             address: c.address, city: c.city, region: c.region, country: c.country,
-            category: rows[i].category
+            category: rows[i].category,
+            // The list owner's note on the place: the card quotes it (Sarp, 2026-12-15).
+            caption: rows[i].note
         )
         place.website = c.website
         // A row moved to another category keeps no type of the old one.
