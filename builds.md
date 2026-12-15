@@ -14,6 +14,9 @@ How it stays true:
 - **Phone:** ☐ until Sarp says the build is fine on the phone, then ☑ (one word from Sarp is enough).
 
 ## Next build (since `ios-41`)
+- **"Been to any of these?" only asks about places where you are:** opening Vicolo in Paris no longer asks about a place in Tbilisi. Places elsewhere wait until you're back there.
+- **How far it is:** a place's card says how far away it is, with the walk for nearby ones ("1.2 km · 15 min walk").
+- *(internal)* 2026-12-15: `AskVisit.due(_:near:)` keeps places within `nearKm` (50) of a fix; `askVisitIfDue` locates (only when `onOpen == .locate`), no fix → no sheet. `NearMe.distanceLabel` ↔ `distanceLabel` in lib/geo.ts; `PeekCardView` gets `nearMe.recent(maxAge: 600) ?? here`. Built for the Simulator; **not seen** on screen (needs places near a set location).
 
 ## In TestFlight: 1.0 (41) · 2026-12-07 · `ios-41` · phone ☐
 - **New menu:** tap the elephant and the whole screen turns into the menu, the map softly blurred behind it. Tap anywhere off a row (or swipe right) to close.

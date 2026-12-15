@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { directions } from "@/lib/directions";
 import { sourceKind } from "@/lib/sources";
 import { priceLabel } from "@/lib/categories";
+import { distanceLabel, kmBetween } from "@/lib/geo";
 import { captionSnippet, websiteLabel, whyHere } from "@/lib/why-here";
 import type { Place } from "./types";
 
@@ -24,6 +25,8 @@ type Props = {
   onVisit?: (change: VisitChange) => void;
   /** Check-ins, newest last. The web has none yet: only the /card sandbox passes them (iOS keeps them). */
   visits?: CardVisit[];
+  /** Where you are: the floating card says how far the place is. */
+  here?: { lat: number; lng: number } | null;
 };
 
 /** One time you were there; `at` null = Been there without a day (only Check in says when). */
@@ -31,7 +34,7 @@ export type CardVisit = { at: string | null; rating?: number | null; note?: stri
 
 export type VisitChange = { visited?: boolean; rating?: number | null };
 
-export default function PlaceCard({ place, hideCategory, hideCity, compact, expanded, onEdit, onDelete, onVisit, visits = [] }: Props) {
+export default function PlaceCard({ place, hideCategory, hideCity, compact, expanded, onEdit, onDelete, onVisit, visits = [], here }: Props) {
   const [showPosts, setShowPosts] = useState(false);
   const [showMore, setShowMore] = useState(false);
   // Been there with a face: the switch folds into that face among the round
@@ -45,6 +48,7 @@ export default function PlaceCard({ place, hideCategory, hideCity, compact, expa
   const meta = [hideCategory ? null : place.category, priceLabel(place.priceLevel), hideCity ? null : place.city, !expanded && postUrls.length > 1 ? `${postUrls.length} posts` : null]
     .filter(Boolean)
     .join(" · ");
+  const away = expanded && here ? distanceLabel(kmBetween(here, place)) : null;
 
   return (
     <>
@@ -59,6 +63,7 @@ export default function PlaceCard({ place, hideCategory, hideCity, compact, expa
           {meta && (
             <p className="mt-0.5 truncate text-sm text-stone-500">{meta}</p>
           )}
+          {away && <p className="mt-0.5 truncate text-sm font-medium text-stone-700">{away}</p>}
         </div>
         {expanded && onVisit && folded && (
           <button

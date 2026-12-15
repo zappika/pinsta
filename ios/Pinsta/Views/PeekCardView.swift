@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 
 /// One place, as a card floating over the map, list or tiles (port of the web's
@@ -14,6 +15,8 @@ struct PeekCardView: View {
     var onStep: ((Int) -> Void)? = nil
     /// The side it came in from (+1 from the right, after a swipe left); 0 from below.
     var arrive = 0
+    /// Where you are, for how far the place is.
+    var here: CLLocation? = nil
 
     @State private var drag: CGFloat = 0
     @State private var slide: CGFloat = 0
@@ -22,7 +25,7 @@ struct PeekCardView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        PlaceCardView(place: place, expanded: true, onEdit: onEdit, onDelete: onDelete)
+        PlaceCardView(place: place, expanded: true, here: here, onEdit: onEdit, onDelete: onDelete)
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(alignment: .topTrailing) {

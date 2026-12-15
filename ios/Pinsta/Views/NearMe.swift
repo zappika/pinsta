@@ -11,6 +11,16 @@ final class NearMe: NSObject, CLLocationManagerDelegate {
     /// them (Lisbon to Oslo ~2,800 km fits; Japan and Spain don't). Same as SPREAD_KM in lib/geo.ts.
     static let spreadKm: Double = 4000
 
+    /// How far a place is, for its card (Sarp, 2026-12-15): walkable (under 2.5 km) "1.2 km · 15 min walk",
+    /// on foot as Send to a friend counts it (straight ×1.3 at 4.8 km/h); further "12 km"; out of town
+    /// (over `km`) nothing. Same as distanceLabel in lib/geo.ts. Change one, change the other.
+    static func distanceLabel(km d: Double) -> String? {
+        guard d <= km else { return nil }
+        let dist = d < 0.1 ? "Here" : d < 10 ? String(format: "%.1f km", d) : "\(Int(d.rounded())) km"
+        guard d >= 0.1, d < 2.5 else { return dist }
+        return "\(dist) · \(max(1, Int((d * 1.3 / 4.8 * 60).rounded()))) min walk"
+    }
+
     /// How far apart the places are: the diagonal of the box around them (spreadKm in lib/geo.ts).
     static func spread(_ points: [CLLocationCoordinate2D]) -> Double {
         guard points.count >= 2 else { return 0 }

@@ -11,6 +11,8 @@ struct PlaceCardView: View {
     var compact = false
     /// The floating place card: big photo, and the line saying why it's here.
     var expanded = false
+    /// Where you are: the floating card says how far the place is.
+    var here: CLLocation? = nil
     /// Given in the place sheet: a ⋯ button offers Change place and Remove.
     var onEdit: (() -> Void)? = nil
     var onDelete: (() -> Void)? = nil
@@ -46,6 +48,9 @@ struct PlaceCardView: View {
                     Text(place.name).font(.headline).lineLimit(1)
                     if !meta.isEmpty {
                         Text(meta).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    if expanded, let here, let away = NearMe.distanceLabel(km: here.distance(from: CLLocation(latitude: place.latitude, longitude: place.longitude)) / 1000) {
+                        Text(away).font(.subheadline.weight(.medium)).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)

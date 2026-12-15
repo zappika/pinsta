@@ -280,7 +280,9 @@ private struct PlacesContent: View {
                     onEdit: { self.peek = nil; editing = peek },
                     onDelete: { self.peek = nil; remove(peek) },
                     onStep: visible.count > 1 ? { step(from: peek, by: $0) } : nil,
-                    arrive: arrive
+                    arrive: arrive,
+                    // The phone's fix of the last ten minutes, else the one from opening.
+                    here: nearMe.recent(maxAge: 600) ?? here
                 )
                 .id(peek.id)
                 // Pulse's "come back to find something": a place opened from the map, list or tiles.
@@ -481,7 +483,9 @@ private struct PlacesContent: View {
                 return
             }
             guard !AskVisit.askedRecently() else { return }
-            let due = AskVisit.due(places)
+            // Only about places where you are (Sarp, 2026-12-15): no fix, no question.
+            guard nearMe.onOpen(placeCount: places.count) == .locate, let fix = await nearMe.locate(), !busy() else { return }
+            let due = AskVisit.due(places, near: fix)
             guard !due.isEmpty else { return }
             for p in due { p.askedAt = .now; p.askCount += 1 }
             try? context.save()

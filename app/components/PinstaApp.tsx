@@ -310,15 +310,17 @@ export default function PinstaApp() {
   }, [places]);
 
   // "Been to any of these?", once per open (lib/ask-visit.ts). Showing it is the ask: each row is
-  // stamped then, answered or not. `?ask=demo` shows the newest three and writes nothing, answers neither.
+  // stamped then, answered or not. Only once the browser knows where you are (places near you, lib/ask-visit.ts).
+  // `?ask=demo` shows the newest three and writes nothing, answers neither.
   const [asking, setAsking] = useState<{ places: Place[]; demo: boolean } | null>(null);
   const asked = useRef(false);
   useEffect(() => {
     if (asked.current || !places || places.length === 0) return;
-    asked.current = true;
     const demo = new URLSearchParams(window.location.search).get("ask") === "demo";
+    if (!demo && !here) return;
+    asked.current = true;
     if (!demo && askedRecently()) return;
-    const due = demo ? places.filter((p) => p.visitedAt == null).slice(0, 3) : dueToAsk(places);
+    const due = demo || !here ? places.filter((p) => p.visitedAt == null).slice(0, 3) : dueToAsk(places, here);
     if (due.length === 0) return;
     setAsking({ places: due, demo });
     if (demo) return;
@@ -328,8 +330,8 @@ export default function PinstaApp() {
         .then(async (res) => res.ok && onUpdated((await res.json()).place))
         .catch(() => undefined);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the list first arrives
-  }, [places]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the list and a fix are there
+  }, [places, here]);
 
   const visible = useMemo(() => {
     if (!places) return [];
@@ -605,6 +607,7 @@ export default function PinstaApp() {
           remove(p);
         }}
         onVisit={visit}
+        here={here}
       />
 
       {notice && !toast && (

@@ -11,7 +11,7 @@ import type { Place } from "./types";
  * fades up in, fades down out, follows a swipe down on the photo and leaves
  * from there. Tapping the map behind, the ×, or Escape closes it.
  */
-type Props = { place: Place | null; onClose: () => void; onEdit: (p: Place) => void; onDelete: (p: Place) => void; onVisit: (p: Place, c: VisitChange) => void };
+type Props = { place: Place | null; onClose: () => void; onEdit: (p: Place) => void; onDelete: (p: Place) => void; onVisit: (p: Place, c: VisitChange) => void; here?: { lat: number; lng: number } | null };
 
 const EXIT_MS = 200;
 
@@ -33,7 +33,7 @@ export default function PeekCard({ place, ...rest }: Props) {
   return <Card place={shown} leaving={leaving} {...rest} />;
 }
 
-function Card({ place, leaving, onClose, onEdit, onDelete, onVisit }: Omit<Props, "place"> & { place: Place; leaving: boolean }) {
+function Card({ place, leaving, onClose, onEdit, onDelete, onVisit, here }: Omit<Props, "place"> & { place: Place; leaving: boolean }) {
   const [dy, setDy] = useState(0);
   const drag = useRef<{ y: number } | null>(null);
 
@@ -95,7 +95,7 @@ function Card({ place, leaving, onClose, onEdit, onDelete, onVisit }: Omit<Props
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <PlaceCard key={place.id} place={place} expanded onEdit={() => onEdit(place)} onDelete={() => onDelete(place)} onVisit={(c) => onVisit(place, c)} />
+        <PlaceCard key={place.id} place={place} expanded onEdit={() => onEdit(place)} onDelete={() => onDelete(place)} onVisit={(c) => onVisit(place, c)} here={here} />
       </div>
     </div>
   );
