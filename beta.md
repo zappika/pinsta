@@ -16,6 +16,14 @@ What's new for testers: `changelog.md` → vicolo.space/changelog (menu → What
 ## Open from feedback
 Newest round first. When something is fixed, strike it through with the build it shipped in, then drop it next round.
 
+### 2026-12-15: Sarp in Paris, build 41
+- **Welcome to a city worked on the phone** and made Sarp happy; the tap opened the app on Paris. Wants it staged a little more, not changed: "now you're in Paris, here are the 5 places you saved". Idea: the tap opens a short Paris sheet (photos, closest first, how far) over the map.
+- **"Been to any of these?" out of place:** opening the app on arriving in Paris, it asked about a place in Tbilisi. Even knowing the rule (asked a week on, wherever you are), it felt strange. Idea: ask only about places near where you are now; far ones wait until you're back there.
+- **List imports feel dry:** going to a place his sister recommended, from a Google list import, the quiet dot and card were less inviting than the photo pins. Wants that content raised (photo, who it's from), and **how far it is on the card**, to make going easier.
+- **Check in looks thin:** rows show only our type icons (Apple's points of interest have no photos), less inviting than Foursquare. Unclear whether it's the missing photos or the missing context on the rows. He checked in on both Foursquare and Vicolo.
+- **A lighter kind of save:** checking in is "I'm here and want to keep this", not "this matters, pin it on my map". A breadcrumb to find again later that doesn't take space on the map. Different from saving a place.
+- **Social:** more and more interested in the small-circle side. OK to loosen "only on your phone" somewhat, without dropping privacy. Not a decision yet (backlog → Social).
+
 ### 2026-10-19: how people save places now (Sarp asked two people, plus a Google Maps screenshot)
 - One person pins places abroad in Google Maps, **city by city**, or under the **trip name** when a trip is close. Places in Turkey aren't saved, just sent to a friend.
 - Another files everything in **Instagram Saved collections** (Antalya, İzmir…), not only places.
