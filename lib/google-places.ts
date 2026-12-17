@@ -610,6 +610,17 @@ export function addressIn(text: string | null): string | null {
 }
 
 /**
+ * A 📍 line's text when it is only an address: a street first (after a "Dirección:" label), with a house number.
+ * "Carrer de Riudarenes, 7, Ciutat Vella, 08002 Barcelona" is; "gat Rue Lesbroussart 67" names the place first.
+ * Same rule as `addressOnly` in PlaceSearch.swift.
+ */
+export function addressOnly(line: string | null): string | null {
+  if (!line) return null;
+  const rest = line.replace(/^(?:dirección|direccion|address|adress|adresse|adreça|indirizzo)\s*:\s*/i, "");
+  return streetOfTag(rest) && /\d/.test(rest) ? rest : null;
+}
+
+/**
  * A caption line that names the place and gives its address: "The Blue Moon, 55 Rue de la Roquette, 75011 Paris"
  * (a reel tagged only with the street, 2026-11-11). Said as plainly as a 📍 line, so trusted like one; the result
  * has to carry the name's words, or the address itself would answer. → { name, query }. Same rule in PlaceSearch.swift.
@@ -765,8 +776,13 @@ export async function resolveUntagged(input: {
   // for a New York collab, and Apple's far-off junk kept Google from being asked (2026-10-16).
   // A hashtag counts too (#madridgastro), and else a street address in the caption ("Calle Doña Urraca 16"):
   // María Del Río's posts said Madrid only that way (2026-11-08).
+  // A 📍 line that is only an address says where, not what: it places the post, and the place is the one the
+  // post names ("📍Dirección: Carrer de Riudarenes, 7, …" + "📝 Restaurante: @contrabanbcn": Apple answered the
+  // address with a police station, 2026-12-15).
+  const pin = pinnedPlaceQuery(input.caption);
+  const pinAddress = addressOnly(pin);
   const city = postCity(input);
-  const address = input.near || city ? null : addressIn(input.caption);
+  const address = input.near || city ? null : (addressIn(input.caption) ?? pinAddress);
   let near = input.near ?? (city ? await locate(city) : address ? await locate(address) : null);
   // A street tag found far from the city the post names is a namesake street: "Rue du Parc-Royal" was placed in a
   // Pyrenees village, and @causeriesparis's café on it in Paris was dropped as too far (2026-12-07). The city wins.
@@ -776,9 +792,8 @@ export async function resolveUntagged(input: {
   }
   const search = async (q: string | null) =>
     q ? (await searchPlaces(q, near).catch(() => [] as PlaceCandidate[])).filter((c) => isVenue(c, q) && isNear(c, near)) : [];
-  const pin = pinnedPlaceQuery(input.caption);
   const [fromPin, fromCaption, fromCollab, fromAccounts] = await Promise.all([
-    search(pin),
+    pinAddress ? Promise.resolve([] as PlaceCandidate[]) : search(pin),
     // "at Selma, …": a guess at a name, so the result has to carry it (not LittleBig in Bratislava).
     (async () => {
       const q = captionPlaceQuery(input.caption);

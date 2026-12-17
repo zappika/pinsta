@@ -320,11 +320,16 @@ extension PlaceSearch {
         // for a New York collab, and Apple's far-off junk kept Google from being asked (2026-10-16).
         // A hashtag counts too (#madridgastro), and else a street address in the caption ("Calle Doña Urraca 16"):
         // María Del Río's posts said Madrid only that way (2026-11-08).
+        // A 📍 line that is only an address says where, not what: it places the post, and the place is the one the
+        // post names ("📍Dirección: Carrer de Riudarenes, 7, …" + "📝 Restaurante: @contrabanbcn": Apple answered the
+        // address with a police station, 2026-12-15).
+        let pin = pinnedPlaceQuery(caption)
+        let pinAddress = addressOnly(pin)
         var near = near
         let city = postCity(ownerUsername: ownerUsername, coauthors: coauthors, town: town, hashtags: hashtags)
         if near == nil {
             if let city { near = await locate(city) }
-            else if let address = addressIn(caption) { near = await locate(address) }
+            else if let address = addressIn(caption) ?? pinAddress { near = await locate(address) }
         } else if let street = near, let city, let there = await locate(city),
                   CLLocation(latitude: there.latitude, longitude: there.longitude)
                     .distance(from: CLLocation(latitude: street.latitude, longitude: street.longitude)) > 30_000 {
@@ -336,7 +341,7 @@ extension PlaceSearch {
             guard let q else { return [] }
             return ((try? await search(q, limit: 6, near: near)) ?? []).filter { isVenue($0, asked: q) && isNear($0, near) }
         }
-        let fromPin = await find(pinnedPlaceQuery(caption))
+        let fromPin = pinAddress == nil ? await find(pin) : []
         if !fromPin.isEmpty { return (Array(fromPin.prefix(3)), true, near) }
         if let named = namedAddressQuery(caption) {
             let keys = words(named.name).filter { $0.count > 3 }
@@ -560,6 +565,17 @@ extension PlaceSearch {
             q = "\(q) \(next)".trimmingCharacters(in: .whitespaces)
         }
         return q.count >= 3 ? String(q.prefix(120)) : nil
+    }
+
+    /// A 📍 line's text when it is only an address: a street first (after a "Dirección:" label), with a house number.
+    /// "Carrer de Riudarenes, 7, Ciutat Vella, 08002 Barcelona" is; "gat Rue Lesbroussart 67" names the place first.
+    /// Same rule as `addressOnly` in lib/google-places.ts.
+    static func addressOnly(_ line: String?) -> String? {
+        guard let line else { return nil }
+        let rest = line.replacingOccurrences(of: #"^(?:dirección|direccion|address|adress|adresse|adreça|indirizzo)\s*:\s*"#,
+                                             with: "", options: [.regularExpression, .caseInsensitive])
+        guard streetOfTag(rest) != nil, rest.rangeOfCharacter(from: .decimalDigits) != nil else { return nil }
+        return rest
     }
 
     /// A collab headline: "BROTH BOY x VRÅ" → both names, the capitalised words touching the x.
