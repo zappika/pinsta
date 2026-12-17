@@ -20,6 +20,7 @@ How it stays true:
 - *(internal)* 2026-12-15: list notes saved as `caption` (`ListImport.save`, web `ImportPage` save); `PlaceCardView.source` quotes the caption for list imports too. Only new imports; earlier ones have no note.
 - *(internal)* 2026-12-15: `AskVisit.due(_:near:)` keeps places within `nearKm` (50) of a fix; `askVisitIfDue` locates (only when `onOpen == .locate`), no fix → no sheet. `NearMe.distanceLabel` ↔ `distanceLabel` in lib/geo.ts; `PeekCardView` gets `nearMe.recent(maxAge: 600) ?? here`. Built for the Simulator; **not seen** on screen (needs places near a set location).
 - A post from a place whose account glues its name into the handle (@lajoya_cantina_madrid) now suggests that place first, not another one sharing a single word of its name.
+- A post tagged with a street whose name also exists in another town (Rue du Parc-Royal, Paris) now finds the place in the city the post names, not nothing.
 
 ## In TestFlight: 1.0 (41) · 2026-12-07 · `ios-41` · phone ☐
 - **New menu:** tap the elephant and the whole screen turns into the menu, the map softly blurred behind it. Tap anywhere off a row (or swipe right) to close.

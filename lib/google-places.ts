@@ -765,9 +765,15 @@ export async function resolveUntagged(input: {
   // for a New York collab, and Apple's far-off junk kept Google from being asked (2026-10-16).
   // A hashtag counts too (#madridgastro), and else a street address in the caption ("Calle Doña Urraca 16"):
   // María Del Río's posts said Madrid only that way (2026-11-08).
-  const city = input.near ? null : postCity(input);
+  const city = postCity(input);
   const address = input.near || city ? null : addressIn(input.caption);
-  const near = input.near ?? (city ? await locate(city) : address ? await locate(address) : null);
+  let near = input.near ?? (city ? await locate(city) : address ? await locate(address) : null);
+  // A street tag found far from the city the post names is a namesake street: "Rue du Parc-Royal" was placed in a
+  // Pyrenees village, and @causeriesparis's café on it in Paris was dropped as too far (2026-12-07). The city wins.
+  if (input.near && city) {
+    const there = await locate(city);
+    if (there && !isNear(there, input.near)) near = there;
+  }
   const search = async (q: string | null) =>
     q ? (await searchPlaces(q, near).catch(() => [] as PlaceCandidate[])).filter((c) => isVenue(c, q) && isNear(c, near)) : [];
   const pin = pinnedPlaceQuery(input.caption);
