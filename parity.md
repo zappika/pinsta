@@ -31,7 +31,7 @@ closes a difference (CLAUDE.md). Last updated 2026-10-26 (build 31 in TestFlight
 | Whose list | Sarp's, behind the owner key ("Lock this browser") | Each phone's own |
 | Where the list lives | Neon database | SwiftData on the phone |
 | Finding places | Google Places (paid, counted) | Apple MapKit (free) |
-| Photo when a post has none | Google photo | None; the post is re-read later (`PhotoRetry`) |
+| Photo when a post has none | Google photo | The post is re-read later (`PhotoRetry`); a place with no post (typed name, check-in, Maps link) gets Google's photo via `/api/photo` (from build 43) |
 | Price ($–$$$$) | Google, on save | Asks `/api/price`, which asks Google |
 | Usage sheet and `/usage` | Yes | No: the costs are Sarp's to watch |
 | Save reports (`/api/saves`, backoffice `/saves`) | No: the web list is Sarp's own | Every save sheet reports how it ended (`SaveReport.swift`) |

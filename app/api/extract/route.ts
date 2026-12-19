@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { fetchInstagramPost } from "@/lib/instagram-post";
+import { instagramShareUrl, resolveInstagramShare } from "@/lib/instagram";
 import { fetchTikTokPost } from "@/lib/tiktok";
 import { fetchInstagramProfile } from "@/lib/instagram-profile";
 import { readGoogleLink } from "@/lib/google-link";
@@ -57,6 +58,12 @@ type Read = Omit<ExtractResponse["post"], "url" | "kind" | "imageUrl" | "city" |
 
 async function read(kind: SourceKind, url: string): Promise<Read> {
   if (kind === "instagram") {
+    // instagram.com/share/… (the share button since ~2026-12-10) → the post it redirects to.
+    if (instagramShareUrl(url)) {
+      const post = await resolveInstagramShare(url).catch(() => null);
+      if (!post) throw new Error("Couldn't open that Instagram link");
+      url = post;
+    }
     const p = await fetchInstagramPost(url);
     return { url, caption: p.caption, locationName: p.locationName, rawImage: p.imageUrl, ownerUsername: p.ownerUsername, ownerFullName: p.ownerFullName, hashtags: p.hashtags, coauthors: p.coauthors, slides: p.slides, near: null };
   }

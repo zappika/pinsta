@@ -14,6 +14,9 @@ How it stays true:
 - **Phone:** ☐ until Sarp says the build is fine on the phone, then ☑ (one word from Sarp is enough).
 
 ## Next build (since `ios-42`)
+- **Sharing from Instagram really works now:** Instagram's share button now gives a new kind of link (instagram.com/share/…), and build 42 still didn't recognise it. Vicolo now follows it to the post.
+- **A place saved by typing its name gets a photo** (Google's), right after the save, instead of staying an icon. The same goes for check-ins and Google Maps links.
+- *(internal)* 2026-12-19: `InstagramURL.share` ↔ `instagramShareUrl`; `/api/extract` follows the 302 (`resolveInstagramShare`) and returns the canonical post URL, which is what gets saved. Seen in the Simulator against the local server: Sarp's share link for the Angelina post saved itself, with the post photo. `PhotoRetry` asks `/api/photo` for every place whose link is a Maps link (not only list imports), and runs again when the save sheet closes and on return from the background. **Not seen:** a photo arriving, because Google Places answers 403 PERMISSION_DENIED for every call (prod too, 2026-12-19); the place retries on the usual backoff.
 
 ## In TestFlight: 1.0 (42) · 2026-12-19 · `ios-42` · phone ☐
 - **Sharing from Instagram works again:** since around Dec 10 the share sheet opened on an empty field. It now reads the link however Instagram hands it over, and if it still finds none it tells /saves what it got (`no_link`).

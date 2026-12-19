@@ -28,13 +28,15 @@ enum PhotoRetry {
     private static func pass(in context: ModelContext) async {
         let d = FetchDescriptor<Place>(predicate: #Predicate { $0.imageData == nil && !$0.photoGaveUp })
         let now = Date.now
-        // A Maps link has no post to read: only places imported from a list qualify,
-        // and they ask Google for a photo by name and pin (/api/photo) instead.
+        // A place with no post (a typed name, a check-in, a Maps link, a list import) has a Maps link
+        // instead: it asks Google for a photo by name and pin (/api/photo). Before 2026-12-19 only list
+        // imports did, and a typed name stayed without a photo (Sarp: "it doesn't save the thumbnail").
         let due = ((try? context.fetch(d)) ?? [])
-            .filter { (SourceURL.parse($0.instagramURL)?.kind != .google || $0.fromListTitle != nil) && ($0.photoNextTry ?? .distantPast) <= now }
+            .filter { ($0.photoNextTry ?? .distantPast) <= now }
             .sorted { $0.photoAttempts < $1.photoAttempts }
-        // Posts: five per pass (each is a paid read). List places: all of them.
-        let batch = due.filter { $0.fromListTitle == nil }.prefix(5) + due.filter { $0.fromListTitle != nil }
+        let noPost = { (p: Place) in SourceURL.parse(p.instagramURL)?.kind == .google }
+        // Posts: five per pass (each is a paid read). Places without a post: all of them.
+        let batch = due.filter { !noPost($0) }.prefix(5) + due.filter(noPost)
         for place in batch {
             let id = place.id, url = place.instagramURL
             var data: Data?

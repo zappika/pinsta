@@ -165,6 +165,7 @@ enum SourceURL {
     static func parse(_ input: String) -> (kind: Kind, url: String)? {
         let raw = input.trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: ".,!?;:"))
+        if let share = InstagramURL.share(raw) { return (.instagram, share) }
         if let ig = InstagramURL.normalize(raw) { return (.instagram, ig) }
         if let profile = InstagramURL.profile(raw) { return (.profile, profile) }
         guard let url = URL(string: raw), let rawHost = url.host()?.lowercased() else {
@@ -196,7 +197,7 @@ enum SourceURL {
 }
 
 enum InstagramURL {
-    private static let notHandles: Set<String> = ["p", "reel", "reels", "tv", "explore", "accounts", "stories", "direct", "about", "legal", "developer", "web"]
+    private static let notHandles: Set<String> = ["share", "p", "reel", "reels", "tv", "explore", "accounts", "stories", "direct", "about", "legal", "developer", "web"]
 
     /// A profile link (instagram.com/restaurangvra/?hl=en) or a bare "@restaurangvra" →
     /// https://www.instagram.com/restaurangvra/. Same rule as `normalizeInstagramProfile` on the web.
@@ -211,8 +212,23 @@ enum InstagramURL {
         return "https://www.instagram.com/\(handle)/"
     }
 
+    /// Instagram's share button hands over a short link since ~2026-12-10: instagram.com/share/EJuskvOYO
+    /// (also /share/reel/… and /share/p/…). Its code isn't the post's: `/api/extract` follows it to the post
+    /// and returns that URL, which is what gets saved. Same rule as `instagramShareUrl` on the web.
+    static func share(_ input: String) -> String? {
+        guard let url = URL(string: input.trimmingCharacters(in: .whitespacesAndNewlines)),
+              let host = url.host()?.lowercased()
+                .replacingOccurrences(of: "^(www|m)\\.", with: "", options: .regularExpression),
+              host == "instagram.com" else { return nil }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        guard parts.first == "share", parts.count == 2 || (parts.count == 3 && ["p", "reel", "reels", "tv"].contains(parts[1])),
+              let code = parts.last, code.wholeMatch(of: /[\w-]+/) != nil else { return nil }
+        return "https://www.instagram.com/" + parts.joined(separator: "/")
+    }
+
     /// Accept post / reel / tv links, strip tracking params, return a canonical URL.
     static func normalize(_ input: String) -> String? {
+        if share(input) != nil { return nil } // its code isn't the post's: the server follows it
         guard let url = URL(string: input.trimmingCharacters(in: .whitespacesAndNewlines)),
               let host = url.host()?.replacingOccurrences(of: "www.", with: ""),
               host == "instagram.com" || host == "instagr.am" else { return nil }

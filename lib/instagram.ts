@@ -5,6 +5,7 @@
 const IG_PATH = /^\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)\/?$/;
 
 export function normalizeInstagramUrl(input: string): string | null {
+  if (instagramShareUrl(input)) return null; // its code isn't the post's: follow it first
   let url: URL;
   try {
     url = new URL(input.trim());
@@ -19,8 +20,41 @@ export function normalizeInstagramUrl(input: string): string | null {
   return `https://www.instagram.com/${kind}/${m[2]}/`;
 }
 
+/**
+ * Instagram's share button hands over a short link since ~2026-12-10:
+ * instagram.com/share/EJuskvOYO (also /share/reel/… and /share/p/…). Its code is not the
+ * post's; the link redirects to the post. Same rule as `InstagramURL.share` in PostReader.swift.
+ */
+export function instagramShareUrl(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  if (host !== "instagram.com") return null;
+  const m = url.pathname.match(/^\/share\/(?:(?:p|reel|reels|tv)\/)?([\w-]+)\/?$/);
+  return m ? `https://www.instagram.com${url.pathname}` : null;
+}
+
+/** A share link → the post it redirects to (canonical), or null when it leads nowhere readable. */
+export async function resolveInstagramShare(shareUrl: string): Promise<string | null> {
+  const headers = { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148" };
+  let at = shareUrl;
+  for (let hop = 0; hop < 4; hop++) {
+    const res = await fetch(at, { redirect: "manual", headers, signal: AbortSignal.timeout(8000) });
+    const next = res.headers.get("location");
+    if (!next) return normalizeInstagramUrl(at);
+    at = new URL(next, at).toString();
+    const post = normalizeInstagramUrl(at);
+    if (post) return post;
+  }
+  return null;
+}
+
 // Paths that aren't accounts.
-const NOT_HANDLES = new Set(["p", "reel", "reels", "tv", "explore", "accounts", "stories", "direct", "about", "legal", "developer", "web"]);
+const NOT_HANDLES = new Set(["share", "p", "reel", "reels", "tv", "explore", "accounts", "stories", "direct", "about", "legal", "developer", "web"]);
 
 /**
  * A profile link (instagram.com/restaurangvra/?hl=en) or a bare "@restaurangvra" →

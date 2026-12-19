@@ -376,6 +376,8 @@ private struct PlacesContent: View {
                 askIfDue()
                 askNotifyIfDue()
                 Task { await Nudges.refresh(places: shown, labels: labels) }
+                // A typed name or a check-in has no post: its photo comes from Google now, not next launch.
+                Task { await PhotoRetry.run(in: context) }
             }
         }
         // A tapped welcome notification: the map of that city.
@@ -408,7 +410,11 @@ private struct PlacesContent: View {
             }
             // A list import started here or from the share sheet: follow it again.
             if phase == .active { ListImport.shared.resume(context: context); checkInIfAsked() }
-            if phase == .active, old == .background { askVisitIfDue(); prefetchAround() }
+            if phase == .active, old == .background {
+                askVisitIfDue(); prefetchAround()
+                // Saves the share extension made by name wait for a photo too.
+                Task { await PhotoRetry.run(in: context) }
+            }
         }
     }
 

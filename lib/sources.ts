@@ -1,10 +1,10 @@
 /**
  * The links Vicolo accepts: an Instagram post or profile (or "@handle"), a TikTok
  * video, or a Google Maps place. Client and server share this parser. Short links
- * (vm.tiktok.com, maps.app.goo.gl) are accepted as-is; the server follows them
+ * (vm.tiktok.com, maps.app.goo.gl, instagram.com/share/…) are accepted as-is; the server follows them
  * to the real URL, and that canonical URL is what gets saved.
  */
-import { normalizeInstagramProfile, normalizeInstagramUrl } from "./instagram";
+import { instagramShareUrl, normalizeInstagramProfile, normalizeInstagramUrl } from "./instagram";
 
 export type SourceKind = "instagram" | "tiktok" | "google" | "profile";
 export type Source = { kind: SourceKind; url: string };
@@ -13,6 +13,8 @@ export const SOURCE_LABEL: Record<SourceKind, string> = { instagram: "Instagram"
 
 export function parseSourceUrl(input: string): Source | null {
   const raw = input.trim().replace(/[.,!?;:]+$/, "");
+  const share = instagramShareUrl(raw);
+  if (share) return { kind: "instagram", url: share };
   const ig = normalizeInstagramUrl(raw);
   if (ig) return { kind: "instagram", url: ig };
   const profile = normalizeInstagramProfile(raw);
