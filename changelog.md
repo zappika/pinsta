@@ -8,6 +8,11 @@ backoffice, web-only changes). Headings read "## Build N · D Month".
 
 # What's new in Vicolo
 
+## Build 43 · 19 December
+
+- **Sharing from Instagram, fixed for real.** Instagram now shares a new kind of link, and build 42 still opened an empty box for it. Vicolo now follows the link to the post.
+- **Places saved by typing their name get a photo** soon after you save them, instead of staying an icon. The same goes for check-ins and Google Maps links.
+
 ## Build 42 · 19 December
 
 - **Sharing from Instagram works again.** For the last week or so, sharing a post to Vicolo opened an empty box. It now picks up the post's link again.

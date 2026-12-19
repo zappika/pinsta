@@ -13,12 +13,16 @@ How it stays true:
 - `git log ios-N..HEAD -- ios lib app/api` is the check: anything there that isn't listed under Next build was forgotten.
 - **Phone:** ☐ until Sarp says the build is fine on the phone, then ☑ (one word from Sarp is enough).
 
-## Next build (since `ios-42`)
+## Next build (since `ios-43`)
+
+## In TestFlight: 1.0 (43) · 2026-12-19 · `ios-43` · phone ☐
 - **Sharing from Instagram really works now:** Instagram's share button now gives a new kind of link (instagram.com/share/…), and build 42 still didn't recognise it. Vicolo now follows it to the post.
 - **A place saved by typing its name gets a photo** (Google's), right after the save, instead of staying an icon. The same goes for check-ins and Google Maps links.
 - *(internal)* 2026-12-19: `InstagramURL.share` ↔ `instagramShareUrl`; `/api/extract` follows the 302 (`resolveInstagramShare`) and returns the canonical post URL, which is what gets saved. Seen in the Simulator against the local server: Sarp's share link for the Angelina post saved itself, with the post photo. `PhotoRetry` asks `/api/photo` for every place whose link is a Maps link (not only list imports), and runs again when the save sheet closes and on return from the background. **Not seen:** a photo arriving, because Google Places answers 403 PERMISSION_DENIED for every call (prod too, 2026-12-19); the place retries on the usual backoff.
 
-## In TestFlight: 1.0 (42) · 2026-12-19 · `ios-42` · phone ☐
+## Earlier builds
+
+### 1.0 (42) · 2026-12-19 · `ios-42` · phone ☐
 - **Sharing from Instagram works again:** since around Dec 10 the share sheet opened on an empty field. It now reads the link however Instagram hands it over, and if it still finds none it tells /saves what it got (`no_link`).
 - **A post that gives only an address under 📍 and names the restaurant elsewhere** ("📍Dirección: Carrer de …" + "Restaurante: @…") now finds that restaurant, not whatever sits near the address.
 - **"Been to any of these?" only asks about places where you are:** opening Vicolo in Paris no longer asks about a place in Tbilisi. Places elsewhere wait until you're back there.
@@ -28,8 +32,6 @@ How it stays true:
 - *(internal)* 2026-12-15: `AskVisit.due(_:near:)` keeps places within `nearKm` (50) of a fix; `askVisitIfDue` locates (only when `onOpen == .locate`), no fix → no sheet. `NearMe.distanceLabel` ↔ `distanceLabel` in lib/geo.ts; `PeekCardView` gets `nearMe.recent(maxAge: 600) ?? here`. Built for the Simulator; **not seen** on screen (needs places near a set location).
 - A post from a place whose account glues its name into the handle (@lajoya_cantina_madrid) now suggests that place first, not another one sharing a single word of its name.
 - A post tagged with a street whose name also exists in another town (Rue du Parc-Royal, Paris) now finds the place in the city the post names, not nothing.
-
-## Earlier builds
 
 ### 1.0 (41) · 2026-12-07 · `ios-41` · phone ☐
 - **New menu:** tap the elephant and the whole screen turns into the menu, the map softly blurred behind it. Tap anywhere off a row (or swipe right) to close.
