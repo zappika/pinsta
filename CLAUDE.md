@@ -41,9 +41,9 @@ Secrets live in `.env.local` (Apify, Google Places, Neon, Blob). Pushing to
 ```bash
 cd ios && xcodegen generate    # ALWAYS after adding/removing Swift files (brew install xcodegen if missing)
 xcodebuild -project Pinsta.xcodeproj -scheme Pinsta -sdk iphonesimulator \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath DerivedData build
-xcrun simctl install "iPhone 17 Pro" DerivedData/Build/Products/Debug-iphonesimulator/Pinsta.app
-xcrun simctl launch  "iPhone 17 Pro" se.sarper.vicolo
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData build
+xcrun simctl install booted DerivedData/Build/Products/Debug-iphonesimulator/Pinsta.app
+xcrun simctl launch  booted se.sarper.vicolo
 ```
 Share extension test: open a post URL in Safari on the Simulator → `⋯` → Share →
 Pinsta. Instagram itself can't be installed in the Simulator.
@@ -176,7 +176,7 @@ While the env var is unset the lock is off. It is a **sensitive** Vercel variabl
 - **Saved posts can vanish.** Instagram posts get deleted (Bar Brutal's did); the
   reader then says "Post does not exist" and the app falls back to typing. Test
   auto-save with a Maps link. Ästad Vingård (`DdJIacKIplU`) lost its tag by 2026-11-22: it now offers Ästad with a Save pill (still the tutorial post).
-- **One simulator: iPhone 17 Pro** (Sarp, 2026-10-17). No second one, not even for fresh installs.
+- **Simulator: the newest iPhone the Mac has** (Sarp, 2026-12-19; `xcrun simctl list devices available`), one at a time. No second one for fresh installs.
   A test that needs an empty list or deletes rows: say so first, and put the list back afterwards.
 - **This shell is zsh:** unquoted `$VAR` doesn't word-split, and `echo` rewrites `\n` inside JSON. Write API tests as small `node` scripts, not curl pipelines.
 - **Bundle ID changed to `se.sarper.vicolo`.** The old `se.sarper.pinsta` app is a separate install on simulators; its local list stays with it.
@@ -233,7 +233,7 @@ xcodebuild -exportArchive -archivePath build/Vicolo.xcarchive -exportOptionsPlis
 `ios/build/` is gitignored; recreate `export.plist` if missing. Archiving needs an Apple account in Xcode → Settings → Accounts; without one it fails with "No Accounts" / "No profiles for 'se.sarper.vicolo'" (the Mac Sarp worked on 2026-10-02 had none; earlier builds came from the other machine). Team 8D6ML34D52 (paid), Sarp's iPhone 15 is registered. Processing at Apple takes 10–20 min.
 
 ## Testing iOS
-- Everything on iPhone 17 Pro, the only simulator (Sarp, 2026-10-17); it keeps a list, so a fresh-install or delete test is announced first and the list restored after. UDIDs differ per Mac: `xcrun simctl list devices`.
+- Everything on one simulator, the newest iPhone available (Sarp, 2026-12-19); it keeps a list, so a fresh-install or delete test is announced first and the list restored after. UDIDs differ per Mac: `xcrun simctl list devices`.
 - SwiftData migration test: build the previous commit in a `git worktree`, install it, save a place, then install the new build over it (`simctl install` keeps the data).
 - `xcrun simctl location <id> set 41.39,2.17` + `xcrun simctl privacy <id> grant location se.sarper.vicolo` for the opening town and the blue dot.
 - `-splashHold` keeps the splash still up (see "Splash assets").
