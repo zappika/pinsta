@@ -64,23 +64,49 @@ final class ShareViewController: UIViewController {
         })
     }
 
+    /// Every shape a share can take: Instagram changed what it hands over around 2026-12-10 and
+    /// every share opened on an empty field. So every attachment is asked for every type it
+    /// offers, as a URL, text, data or attributed text, plus the item's own text; the first
+    /// supported link wins. Nothing found → a `no_link` report says what did come, so the next
+    /// change shows on /saves instead of only on a phone.
     private func sharedURL() async -> String? {
         let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
+        var seen: [String] = []
         for item in items {
+            for text in [item.attributedContentText?.string, item.attributedTitle?.string].compactMap({ $0 }) {
+                seen.append("item:" + text.prefix(120))
+                if let source = SourceURL.parse(text) { return source.url }
+            }
             for provider in item.attachments ?? [] {
-                if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
-                   let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL,
-                   let source = SourceURL.parse(url.absoluteString) {
-                    return source.url
-                }
-                if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
-                   let text = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String,
-                   let source = SourceURL.parse(text) {
-                    return source.url
+                // URL and text first, then whatever else the provider registered.
+                let preferred = [UTType.url.identifier, UTType.plainText.identifier, UTType.text.identifier]
+                let types = preferred.filter { provider.hasItemConformingToTypeIdentifier($0) }
+                    + provider.registeredTypeIdentifiers.filter { !preferred.contains($0) }
+                for type in types {
+                    guard let loaded = try? await provider.loadItem(forTypeIdentifier: type) else {
+                        seen.append(type + ":nil"); continue
+                    }
+                    let text = Self.text(of: loaded)
+                    seen.append(type + ":" + (text.map { String($0.prefix(120)) } ?? String(describing: Swift.type(of: loaded))))
+                    if let text, let source = SourceURL.parse(text) { return source.url }
                 }
             }
         }
+        SaveReport.send(.no_link, url: nil, detail: SaveReport.Detail(via: "share", shared: String(seen.joined(separator: " | ").prefix(500))))
         return nil
+    }
+
+    /// A loaded share item as text, whatever class it came as.
+    private static func text(of item: NSSecureCoding) -> String? {
+        switch item {
+        case let url as URL: return url.absoluteString
+        case let string as String: return string
+        case let attributed as NSAttributedString: return attributed.string
+        case let data as Data:
+            if let url = URL(dataRepresentation: data, relativeTo: nil), url.scheme != nil { return url.absoluteString }
+            return String(data: data, encoding: .utf8)
+        default: return nil
+        }
     }
 
     @MainActor

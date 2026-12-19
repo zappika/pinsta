@@ -7,7 +7,7 @@ import Foundation
 /// Reports wait in the App Group defaults until the server has them: the share extension can be
 /// killed the moment its card closes, so whatever didn't go out is sent on the app's next launch.
 enum SaveReport {
-    enum Outcome: String, Codable { case auto, picked, searched, many, already, changed, gave_up }
+    enum Outcome: String, Codable { case auto, picked, searched, many, already, changed, gave_up, no_link }
 
     struct Detail: Codable {
         var readError: String?
@@ -21,6 +21,8 @@ enum SaveReport {
         var place: String?
         var seconds: Int?
         var via: String?
+        /// `no_link`: what the share extension was handed (types and a short preview).
+        var shared: String?
     }
 
     private struct Entry: Codable {

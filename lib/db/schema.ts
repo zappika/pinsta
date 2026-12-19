@@ -139,6 +139,8 @@ export type SaveDetail = {
   seconds?: number;
   /** In-app sheet or the share sheet. */
   via?: "app" | "share";
+  /** `no_link`: what the share extension was handed (types and a short preview). */
+  shared?: string;
 };
 
 export type Save = typeof saves.$inferSelect;

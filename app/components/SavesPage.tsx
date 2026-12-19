@@ -21,6 +21,7 @@ const OUTCOME: Record<string, string> = {
   already: "Already in Vicolo",
   changed: "Changed the place",
   gave_up: "Gave up",
+  no_link: "Share brought no link",
 };
 
 export default function SavesPage() {
@@ -197,6 +198,7 @@ function describe(r: Save): string {
   const d = r.detail;
   const bits: string[] = [];
   if (r.detail.place) bits.push(OUTCOME[r.outcome] ?? r.outcome);
+  if (d.shared) bits.push(`got: ${d.shared}`);
   if (d.readError) bits.push(`couldn't read: ${d.readError}`);
   if (d.source) bits.push(`from ${d.source}`);
   if (d.offered !== undefined && r.outcome !== "auto") bits.push(`${d.offered} offered`);

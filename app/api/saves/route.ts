@@ -10,7 +10,7 @@ import { requireOwner } from "@/lib/owner";
  * /api/extract (the app has no key) and free: one small row, no paid call.
  * GET is owner-only and feeds the Saves page on the backoffice.
  */
-const OUTCOMES = new Set(["auto", "picked", "searched", "many", "already", "changed", "gave_up"]);
+const OUTCOMES = new Set(["auto", "picked", "searched", "many", "already", "changed", "gave_up", "no_link"]);
 const DAYS = 30;
 
 const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
@@ -38,6 +38,7 @@ export async function POST(req: Request) {
     place: str(d.place, 120),
     seconds: int(d.seconds),
     via: d.via === "share" ? "share" : "app",
+    shared: str(d.shared, 500) ?? undefined,
   };
   await getDb()
     .insert(saves)

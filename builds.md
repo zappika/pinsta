@@ -14,6 +14,7 @@ How it stays true:
 - **Phone:** ☐ until Sarp says the build is fine on the phone, then ☑ (one word from Sarp is enough).
 
 ## Next build (since `ios-41`)
+- **Sharing from Instagram works again:** since around Dec 10 the share sheet opened on an empty field. It now reads the link however Instagram hands it over, and if it still finds none it tells /saves what it got (`no_link`).
 - **A post that gives only an address under 📍 and names the restaurant elsewhere** ("📍Dirección: Carrer de …" + "Restaurante: @…") now finds that restaurant, not whatever sits near the address.
 - **"Been to any of these?" only asks about places where you are:** opening Vicolo in Paris no longer asks about a place in Tbilisi. Places elsewhere wait until you're back there.
 - **How far it is:** a place's card says how far away it is, with the walk for nearby ones ("1.2 km · 15 min walk").
