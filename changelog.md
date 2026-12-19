@@ -8,6 +8,14 @@ backoffice, web-only changes). Headings read "## Build N · D Month".
 
 # What's new in Vicolo
 
+## Build 42 · 19 December
+
+- **Sharing from Instagram works again.** For the last week or so, sharing a post to Vicolo opened an empty box. It now picks up the post's link again.
+- **How far it is.** A place's card says how far away it is, with the walk for nearby ones ("1.2 km · 15 min walk").
+- **"Been to any of these?" only asks about places where you are.** In Paris it no longer asks about a place in Tbilisi.
+- **Your friend's notes on imported places.** A note written on a place in a Google list ("get the tarte tatin") comes along and shows on its card.
+- **Better at finding the place** when a post gives only an address under 📍, when the account's handle holds the place's name, and when a street tag also exists in another town.
+
 ## Build 41 · 7 December
 
 - **New menu:** tap the elephant and the whole screen turns into the menu, the map softly blurred behind it. Tap anywhere off a row (or swipe right) to close.

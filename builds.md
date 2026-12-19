@@ -13,7 +13,9 @@ How it stays true:
 - `git log ios-N..HEAD -- ios lib app/api` is the check: anything there that isn't listed under Next build was forgotten.
 - **Phone:** ☐ until Sarp says the build is fine on the phone, then ☑ (one word from Sarp is enough).
 
-## Next build (since `ios-41`)
+## Next build (since `ios-42`)
+
+## In TestFlight: 1.0 (42) · 2026-12-19 · `ios-42` · phone ☐
 - **Sharing from Instagram works again:** since around Dec 10 the share sheet opened on an empty field. It now reads the link however Instagram hands it over, and if it still finds none it tells /saves what it got (`no_link`).
 - **A post that gives only an address under 📍 and names the restaurant elsewhere** ("📍Dirección: Carrer de …" + "Restaurante: @…") now finds that restaurant, not whatever sits near the address.
 - **"Been to any of these?" only asks about places where you are:** opening Vicolo in Paris no longer asks about a place in Tbilisi. Places elsewhere wait until you're back there.
@@ -24,10 +26,10 @@ How it stays true:
 - A post from a place whose account glues its name into the handle (@lajoya_cantina_madrid) now suggests that place first, not another one sharing a single word of its name.
 - A post tagged with a street whose name also exists in another town (Rue du Parc-Royal, Paris) now finds the place in the city the post names, not nothing.
 
-## In TestFlight: 1.0 (41) · 2026-12-07 · `ios-41` · phone ☐
-- **New menu:** tap the elephant and the whole screen turns into the menu, the map softly blurred behind it. Tap anywhere off a row (or swipe right) to close.
-
 ## Earlier builds
+
+### 1.0 (41) · 2026-12-07 · `ios-41` · phone ☐
+- **New menu:** tap the elephant and the whole screen turns into the menu, the map softly blurred behind it. Tap anywhere off a row (or swipe right) to close.
 
 ### 1.0 (40) · 2026-11-24 · `ios-40` · phone ☐
 - **Want to go / Been there moved:** the switch at the top of the map is gone. Long-press the map icon at the bottom to pick All, Want to go or Been there; while one is on, the map icon has a small badge.
